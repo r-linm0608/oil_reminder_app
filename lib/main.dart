@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'providers/kendaraan_provider.dart';
 import 'screens/home_screen.dart';
 import 'services/notification_service.dart';
+import 'services/sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,9 @@ class _OilReminderAppState extends State<OilReminderApp> {
       final provider = context.read<KendaraanProvider>();
       await NotificationService.instance.mintaIzin();
       await provider.muat();
+      SyncService.instance
+        ..onBerubah = provider.muat
+        ..mulai();
     });
   }
 

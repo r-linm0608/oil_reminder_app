@@ -5,6 +5,7 @@ import '../models/kendaraan.dart';
 import '../models/servis.dart';
 import '../services/database_service.dart';
 import '../services/notification_service.dart';
+import '../services/sync_service.dart';
 
 class KendaraanProvider extends ChangeNotifier {
   final _db = DatabaseService.instance;
@@ -19,29 +20,41 @@ class KendaraanProvider extends ChangeNotifier {
     await NotificationService.instance.jadwalkanUlang(daftar);
   }
 
+  /// Segarkan layar lalu kirim ke server tanpa membuat petugas menunggu.
+  Future<void> _tersimpan() async {
+    await muat();
+    SyncService.instance.sinkron();
+  }
+
   Future<void> tambah(Kendaraan k, DateTime tanggal, int km) async {
     await _db.tambahKendaraan(k, tanggal, km);
-    await muat();
+    await _tersimpan();
   }
 
   Future<void> ubah(Kendaraan k) async {
     await _db.ubahKendaraan(k);
-    await muat();
+    await _tersimpan();
   }
 
   Future<void> hapus(int id) async {
     await _db.hapusKendaraan(id);
-    await muat();
+    await _tersimpan();
   }
 
-  Future<void> updateOdometer(int kendaraanId, int odometerBaru) async {
-    await _db.updateOdometer(kendaraanId, odometerBaru);
-
-    await muat();
+  Future<void> updateOdometer(
+    int kendaraanId,
+    int odometerBaru, [
+    Map<String, String> foto = const {},
+  ]) async {
+    await _db.updateOdometer(kendaraanId, odometerBaru, foto);
+    await _tersimpan();
   }
 
-  Future<void> gantiOli(Servis s) async {
-    await _db.tambahServis(s);
-    await muat();
+  Future<void> gantiOli(
+    Servis s, [
+    Map<String, String> foto = const {},
+  ]) async {
+    await _db.tambahServis(s, foto);
+    await _tersimpan();
   }
 }

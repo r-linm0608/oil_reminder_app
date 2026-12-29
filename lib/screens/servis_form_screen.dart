@@ -5,6 +5,7 @@ import '../models/jadwal.dart';
 import '../models/servis.dart';
 import '../providers/kendaraan_provider.dart';
 import 'input.dart';
+import 'pilih_foto.dart';
 
 class ServisFormScreen extends StatefulWidget {
   const ServisFormScreen(this.jadwal, {super.key});
@@ -20,6 +21,8 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
   final _biaya = TextEditingController(text: '0');
   DateTime _tanggal = DateTime.now();
   bool _menyimpan = false;
+  String? _kartu;
+  String? _nota;
 
   @override
   void dispose() {
@@ -30,17 +33,32 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
 
   Future<void> _simpan() async {
     if (_menyimpan || !_form.currentState!.validate()) return;
+    if (_kartu == null || _nota == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Foto kartu servis dan nota wajib')),
+      );
+      return;
+    }
     setState(() => _menyimpan = true);
 
-    await context.read<KendaraanProvider>().gantiOli(
-          Servis(
-            kendaraanId: widget.jadwal.kendaraan.id!,
-            tanggal: _tanggal,
-            km: int.parse(_km.text),
-            biaya: int.parse(_biaya.text),
-          ),
-        );
-    if (mounted) Navigator.pop(context);
+    try {
+      await context.read<KendaraanProvider>().gantiOli(
+        Servis(
+          kendaraanId: widget.jadwal.kendaraan.id!,
+          tanggal: _tanggal,
+          km: int.parse(_km.text),
+          biaya: int.parse(_biaya.text),
+        ),
+        {'kartu': _kartu!, 'nota': _nota!},
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$e')));
+      setState(() => _menyimpan = false);
+    }
   }
 
   @override
@@ -65,6 +83,16 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
                   min: widget.jadwal.kendaraan.odometerAktual),
 
               kolomAngka(_biaya, 'Biaya (Rp)'),
+              PilihFoto(
+                label: 'kartu servis',
+                path: _kartu,
+                onChanged: (v) => setState(() => _kartu = v),
+              ),
+              PilihFoto(
+                label: 'nota pembayaran',
+                path: _nota,
+                onChanged: (v) => setState(() => _nota = v),
+              ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _menyimpan ? null : _simpan,

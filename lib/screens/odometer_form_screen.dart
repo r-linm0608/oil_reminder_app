@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/kendaraan.dart';
 import '../providers/kendaraan_provider.dart';
 import 'input.dart';
+import 'pilih_foto.dart';
 
 class OdometerFormScreen extends StatefulWidget {
   const OdometerFormScreen(this.kendaraan, {super.key});
@@ -23,6 +24,7 @@ class _OdometerFormScreenState
   final _km = TextEditingController();
 
   bool _menyimpan = false;
+  String? _foto;
 
   @override
   void initState() {
@@ -44,6 +46,13 @@ class _OdometerFormScreenState
       return;
     }
 
+    if (_foto == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Foto odometer wajib diambil')),
+      );
+      return;
+    }
+
     setState(() => _menyimpan = true);
 
     try {
@@ -52,6 +61,7 @@ class _OdometerFormScreenState
           .updateOdometer(
             widget.kendaraan.id!,
             int.parse(_km.text),
+            {'odometer': _foto!},
           );
 
       if (!mounted) return;
@@ -84,7 +94,7 @@ class _OdometerFormScreenState
       ),
       body: Form(
         key: _form,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment:
@@ -111,6 +121,12 @@ class _OdometerFormScreenState
                 _km,
                 'Odometer aktual (km)',
                 min: k.odometerAktual,
+              ),
+
+              PilihFoto(
+                label: 'odometer',
+                path: _foto,
+                onChanged: (v) => setState(() => _foto = v),
               ),
 
               const SizedBox(height: 24),

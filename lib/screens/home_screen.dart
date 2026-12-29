@@ -6,6 +6,8 @@ import '../models/jadwal.dart';
 import '../models/kendaraan.dart';
 import '../providers/kendaraan_provider.dart';
 import '../services/database_service.dart';
+import '../services/sync_service.dart';
+import 'pengaturan_screen.dart';
 import 'kendaraan_form_screen.dart';
 import 'servis_form_screen.dart';
 import 'odometer_form_screen.dart';
@@ -20,7 +22,34 @@ class HomeScreen extends StatelessWidget {
     final p = context.watch<KendaraanProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pengingat Ganti Oli')),
+      appBar: AppBar(
+        title: const Text('Pengingat Ganti Oli'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            tooltip: 'Sinkronkan',
+            onPressed: SyncService.instance.sinkron,
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Pengaturan',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PengaturanScreen()),
+            ),
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(24),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: ValueListenableBuilder<String>(
+              valueListenable: SyncService.instance.status,
+              builder: (_, teks, _) => Text(teks),
+            ),
+          ),
+        ),
+      ),
       body: p.memuat
           ? const Center(child: CircularProgressIndicator())
           : p.daftar.isEmpty
